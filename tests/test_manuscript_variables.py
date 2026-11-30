@@ -283,7 +283,7 @@ def test_every_rendered_figure_embed_resolves_to_a_real_file(tmp_path: Path) -> 
     or breaking the ``{{LALD_FIGURE_DIR}}`` token turns it red.
     """
     figures_dir = tmp_path / "figures"
-    manuscript_out = tmp_path / "docs/manuscript"
+    manuscript_out = tmp_path / "manuscript"
     render_supply_graph(figures_dir / "supply_graph.png")
     render_interdiction_curve(figures_dir / "interdiction_curve.png")
     render_island_route(figures_dir / "island_route.png")
