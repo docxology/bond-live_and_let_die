@@ -92,14 +92,14 @@ def _generated_artifact_bytes() -> dict[str, bytes]:
     manuscript = PACKAGE_ROOT / "output" / "manuscript"
     artifacts = {"data/manuscript_variables.json": data.read_bytes()}
     for section in sorted(manuscript.glob("*.md")):
-        artifacts[f"manuscript/{section.name}"] = section.read_bytes()
+        artifacts[f"docs/manuscript/{section.name}"] = section.read_bytes()
     return artifacts
 
 
 def test_regeneration_is_byte_identical() -> None:
     """The documented regeneration command must reproduce its own output exactly.
 
-    ``README.md`` and ``manuscript/06_reproducibility.md`` claim the manuscript
+    ``README.md`` and ``docs/manuscript/06_reproducibility.md`` claim the manuscript
     artifacts regenerate byte-for-byte from the committed tree. This runs the
     real script twice and diffs the persisted bytes, so the claim is bound to
     behaviour rather than to a fixed value injected by a test.
