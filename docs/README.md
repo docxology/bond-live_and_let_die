@@ -7,7 +7,7 @@ one of the 27 film packages in the PROJECT BOND suite, implementing the frozen
 `bond_api.MissionProvider` protocol over a pure, deterministic domain core.
 
 This directory explains *how the package is built and how to work in it*. It is
-not the research write-up — that is `../manuscript/`, whose every metric is a
+not the research write-up — that is `docs/manuscript/`, whose every metric is a
 `{{TOKEN}}` computed by `src/live_and_let_die/manuscript_variables.py`.
 
 ## What is here
@@ -27,7 +27,7 @@ not the research write-up — that is `../manuscript/`, whose every metric is a
 | What does this package do, and how do I run it? | [`../README.md`](../README.md) |
 | Build / test / verify commands | [`../AGENTS.md`](../AGENTS.md) |
 | What work is genuinely left? | [`../TODO.md`](../TODO.md) |
-| Manuscript token conventions | [`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md) |
+| Manuscript token conventions | [`docs/manuscript/SYNTAX.md`](manuscript/SYNTAX.md) |
 | Layer + scope rules for the whole fleet | the suite's `SCOPE.md` at the bond root |
 
 ## The one rule that outranks the others

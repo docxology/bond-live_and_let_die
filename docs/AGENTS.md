@@ -15,7 +15,7 @@ proved it".
    layer is the most common defect in this fleet.
 3. [`testing_philosophy.md`](testing_philosophy.md) — how to write a test that
    actually binds behaviour here.
-4. [`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md) — only if your change
+4. [`docs/manuscript/SYNTAX.md`](manuscript/SYNTAX.md) — only if your change
    touches a number that appears in the manuscript (it usually does).
 
 ## 2. Decide where the change belongs
