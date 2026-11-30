@@ -14,8 +14,8 @@ Operational constraints for AI agents modifying this PROJECT BOND film package.
 - **Determinism**: fixed seed (8), no untracked RNG, no wall-clock in persisted
   artifacts — no module under `src/` may call `datetime.now`, `date.today`, or
   `time.time`, because the manuscript artifacts must regenerate byte-for-byte
-  (see `manuscript/06_reproducibility.md` for the exact scope). The manuscript's
-  publication date is the committed `paper.date` in `manuscript/config.yaml`.
+  (see `docs/manuscript/06_reproducibility.md` for the exact scope). The manuscript's
+  publication date is the committed `paper.date` in `docs/manuscript/config.yaml`.
   Canonical SHA-256 input hash for auditable provenance.
 - **No mocks**: no `unittest.mock` / `MagicMock` / `mocker.patch`. Real data and
   computation only.
@@ -34,7 +34,7 @@ Operational constraints for AI agents modifying this PROJECT BOND film package.
 
 ## Manuscript rule
 
-Manuscript metrics are injected from `manuscript/config.yaml` +
+Manuscript metrics are injected from `docs/manuscript/config.yaml` +
 `src/live_and_let_die/manuscript_variables.py`. Never hand-author metrics in
 prose. When you change the domain core, regenerate the manuscript variables and
 figures, and update `docs/_generated/COUNTS.md` with live numbers.

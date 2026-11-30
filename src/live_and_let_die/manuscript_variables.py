@@ -1,7 +1,7 @@
 """Manuscript variable hydration for LIVE AND LET DIE / SAN MONIQUE.
 
-Every ``{{TOKEN}}`` in ``manuscript/[0-9]*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` and computes
+Every ``{{TOKEN}}`` in ``docs/manuscript/[0-9]*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` and computes
 every metric from the pure domain core (:func:`live_and_let_die.mission.run_analysis`).
 Metrics are never hand-authored in prose — they flow through this module so the
 manuscript cannot drift from the code.
@@ -13,8 +13,8 @@ The consuming orchestrator is ``scripts/z_generate_manuscript_variables.py``
 **No wall clock.** Everything this module emits is persisted — into
 ``output/data/manuscript_variables.json`` and every resolved section under
 ``output/manuscript/`` — and those bytes are covered by the byte-identical
-regeneration claim in ``manuscript/06_reproducibility.md``. So every value here
-comes from a committed source: the domain core, or ``manuscript/config.yaml``.
+regeneration claim in ``docs/manuscript/06_reproducibility.md``. So every value here
+comes from a committed source: the domain core, or ``docs/manuscript/config.yaml``.
 The manuscript date is ``paper.date`` in that config, never ``datetime.now``.
 Until 2026-08-05 this module stamped ``GENERATION_TIMESTAMP`` from the system
 clock, which made every regeneration differ; the gates are
@@ -53,7 +53,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs/manuscript" / "config.yaml"
 DEFAULT_MANUSCRIPT_OUTPUT_DIR = PACKAGE_ROOT / "output" / "manuscript"
 DEFAULT_FIGURE_DIR = PACKAGE_ROOT / "output" / "figures"
 
@@ -84,7 +84,7 @@ def domain_modules() -> tuple[str, ...]:
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -117,7 +117,7 @@ def _terrain_cost_table() -> str:
 
 
 def _mission_objectives(config: dict[str, Any]) -> list[str]:
-    """The declared mission objectives from ``manuscript/config.yaml``."""
+    """The declared mission objectives from ``docs/manuscript/config.yaml``."""
     mission = config.get("mission", {})
     if not isinstance(mission, dict):
         raise ValueError("manuscript config 'mission' section must be a mapping")
@@ -134,7 +134,7 @@ def _manuscript_date(paper: dict[str, Any]) -> str:
     ``output/data/manuscript_variables.json`` and into the resolved abstract's
     front matter, both of which the reproducibility section claims regenerate
     byte-for-byte — so it must come from a source that is committed and does
-    not move between runs. ``paper.date`` in ``manuscript/config.yaml`` is that
+    not move between runs. ``paper.date`` in ``docs/manuscript/config.yaml`` is that
     source; it is required, because a silent default would put an
     unprovenanced date on the manuscript.
     """
@@ -157,11 +157,11 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` -> value mapping for the manuscript.
 
     The mapping is a pure function of committed inputs (the domain core plus
-    ``manuscript/config.yaml``): calling it twice, any distance apart in time,
+    ``docs/manuscript/config.yaml``): calling it twice, any distance apart in time,
     returns an equal dict. Nothing here reads the system clock.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), require the analysis report to
             populate — the strict-mode gate.
     """
@@ -290,7 +290,7 @@ def resolve_manuscript_tree(
     leftover ``{{TOKEN}}`` fails resolution. Returns the output dir and the
     sorted list of resolved file names.
     """
-    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+    manuscript_dir = Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs/manuscript"
     output_dir = Path(output_dir) if output_dir is not None else DEFAULT_MANUSCRIPT_OUTPUT_DIR
     resolved: list[str] = []
     for source in sorted(manuscript_dir.glob("[0-9][0-9]_*.md")):

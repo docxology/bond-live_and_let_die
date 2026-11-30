@@ -66,7 +66,7 @@ plus the protocol adapter and two supporting modules:
 | `src/live_and_let_die/market_flow.py` | Farm-gate-to-street economics: per-leg price markup and purity dilution, producer share, price-spread ratio, and gross revenue |
 | `src/live_and_let_die/island_ops.py` | Terrain planning: validated weighted grid, 4-neighbour Dijkstra routing, and crocodile-water exposure as a hazard metric |
 | `src/live_and_let_die/mission.py` | **The protocol adapter** — the only module importing `bond_api`. Implements `MissionProvider`, owns `GADGET_REGISTRY`, computes the provenance seed and canonical SHA-256 input hash |
-| `src/live_and_let_die/manuscript_variables.py` | Hydrates every manuscript `{{TOKEN}}` from `manuscript/config.yaml` + the domain core; resolves sections to `output/manuscript/` |
+| `src/live_and_let_die/manuscript_variables.py` | Hydrates every manuscript `{{TOKEN}}` from `docs/manuscript/config.yaml` + the domain core; resolves sections to `output/manuscript/` |
 | `src/live_and_let_die/figures/plots.py` | Three deterministic matplotlib figures: supply graph, interdiction trade-off curve, island route |
 
 ## The MissionProvider surface
@@ -145,7 +145,7 @@ Regenerable artifacts are written under `output/` (git-ignored).
 
 ## Manuscript
 
-`manuscript/config.yaml` (identity + mission block) drives
+`docs/manuscript/config.yaml` (identity + mission block) drives
 `src/live_and_let_die/manuscript_variables.py`, which computes every `{{TOKEN}}`
 from the pure domain core — no metric is hand-authored in prose, down to the
 provenance seed, terrain grid shape, and drum timing constants.
@@ -157,7 +157,7 @@ sections to `output/manuscript/`; strict mode fails on any unresolved token, and
 Regeneration is **byte-identical**: running that script twice on an unchanged
 tree writes the same bytes to `output/data/manuscript_variables.json` and to
 every section under `output/manuscript/`. Every value comes from a committed
-source (the domain core, or `manuscript/config.yaml`) and no module under `src/`
+source (the domain core, or `docs/manuscript/config.yaml`) and no module under `src/`
 reads the system clock — the manuscript's `date:` front matter is `paper.date`
 in the config, bumped by hand, not a generation timestamp.
 `tests/test_scripts_smoke.py::test_regeneration_is_byte_identical` runs the

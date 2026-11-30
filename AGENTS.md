@@ -59,7 +59,7 @@ uv run python scripts/z_generate_manuscript_variables.py
 - **`mission.py`** is the *only* `bond_api` importer: the thin protocol adapter.
   It orchestrates the core and stamps provenance; it holds no algorithms.
 - **`manuscript_variables.py`** hydrates manuscript tokens from
-  `manuscript/config.yaml` + the pure core.
+  `docs/manuscript/config.yaml` + the pure core.
 - **`figures/plots.py`** renders three deterministic figures.
 - **`scripts/`** are thin orchestrators only: `sys.path` bootstrap, one call into
   `src/`, print, `raise SystemExit(main())`. Verification checks there use
@@ -84,10 +84,10 @@ never by breaking discovery.
   `datetime.now`, `date.today`, or `time.time`, because the manuscript
   artifacts (`output/data/manuscript_variables.json` and `output/manuscript/`)
   must regenerate byte-for-byte. The manuscript's publication date is
-  `paper.date` in `manuscript/config.yaml` — a committed value you bump by
+  `paper.date` in `docs/manuscript/config.yaml` — a committed value you bump by
   hand. If you need a real timestamp, it goes in a run-scoped record outside
   those two paths, and you amend the scope statement in
-  `manuscript/06_reproducibility.md` to say so. Gates:
+  `docs/manuscript/06_reproducibility.md` to say so. Gates:
   `tests/test_scripts_smoke.py::test_regeneration_is_byte_identical` plus the
   two determinism tests in `tests/test_manuscript_variables.py`.
 - **No mock framework**: real data and real computation only.
@@ -101,5 +101,5 @@ never by breaking discovery.
 1. [`docs/agent_instructions.md`](docs/agent_instructions.md) — operational constraints & verification.
 2. [`docs/architecture.md`](docs/architecture.md) — module-by-module design and the MissionProvider mapping.
 3. [`docs/testing_philosophy.md`](docs/testing_philosophy.md) — how tests are written here.
-4. [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md) — manuscript token conventions.
+4. [`docs/manuscript/SYNTAX.md`](docs/manuscript/SYNTAX.md) — manuscript token conventions.
 5. [`TODO.md`](TODO.md) — what is actually left.
