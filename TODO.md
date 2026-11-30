@@ -71,9 +71,9 @@ reported as 110-of-220 on the demand-capped model everywhere it appears.
 
 | # | Item |
 | --- | --- |
-| E1 | **Mission objectives vs. domain modules — needs a fleet decision.** `mission.py:189-198` declares three objectives (mirroring `manuscript/config.yaml:36-39`) while `execute()` runs six domain modules, and `plan()` indexes `objectives[0..2]` at `mission.py:244,249,255`. Widening the list is safe *inside* this package but changes what `bond-coordinator` and `bond-orchestrator` see in a `MissionBrief`, so it is not a local call. Until then `{{LALD_NUM_OBJECTIVES}}` (`manuscript_variables.py:163`) reports the configured count honestly rather than claiming six. **Done** = a decision recorded at the bond root, then either objectives extended in `config.yaml` + `mission.py` with `plan()` generalised off `len(objectives)`, or a one-line note in `docs/architecture.md` that three is deliberate. **Command:** `uv run python scripts/brief.py` and `uv run pytest tests/test_mission.py -v`. |
+| E1 | **Mission objectives vs. domain modules — needs a fleet decision.** `mission.py:189-198` declares three objectives (mirroring `docs/manuscript/config.yaml:36-39`) while `execute()` runs six domain modules, and `plan()` indexes `objectives[0..2]` at `mission.py:244,249,255`. Widening the list is safe *inside* this package but changes what `bond-coordinator` and `bond-orchestrator` see in a `MissionBrief`, so it is not a local call. Until then `{{LALD_NUM_OBJECTIVES}}` (`manuscript_variables.py:163`) reports the configured count honestly rather than claiming six. **Done** = a decision recorded at the bond root, then either objectives extended in `config.yaml` + `mission.py` with `plan()` generalised off `len(objectives)`, or a one-line note in `docs/architecture.md` that three is deliberate. **Command:** `uv run python scripts/brief.py` and `uv run pytest tests/test_mission.py -v`. |
 | E2 | **Provenance persistence through `bond-utilities`.** Gadget payloads are opaque callables and `execute()` stamps `Provenance(seed, input_hash)` in-process only. When `bond-utilities` ships `mission_io.record_provenance_outcome`, `execute()` can additionally persist through it. The pure core needs no change; this is an adapter-only addition. **Done** = `mission.py` calls the helper when it is importable and degrades cleanly when it is not, with a test covering both. **Command:** `uv run python -c "from bond_utilities import mission_io"` (currently expected to fail — that is the blocker), then `uv run pytest tests/test_mission.py -k provenance -v`. |
-| E3 | **Figure resolution under the suite's PDF renderer.** *(from unresolved audit)* All three figures are embedded in `manuscript/03_results.md:26,40,85` via `![…]({{LALD_FIGURE_DIR}}/*.png)`, and a test resolves the hydrated manuscript and opens every embedded path, so the links are real and resolve from `output/manuscript/`. What could **not** be verified here is whether the bond suite's Pandoc/PDF step actually runs from that directory or supplies its own `--resource-path` — no PDF renderer exists in this tree. **Done** = the bond-root render pipeline is exercised once and the resulting PDF is confirmed to contain three raster images, or the manuscript switches to whatever path convention that pipeline requires. This is owned at the bond root, not here. **Command:** (at bond root) render the suite PDF, then `pdfimages -list <pdf> \| wc -l` → at least 3. |
+| E3 | **Figure resolution under the suite's PDF renderer.** *(from unresolved audit)* All three figures are embedded in `docs/manuscript/03_results.md:26,40,85` via `![…]({{LALD_FIGURE_DIR}}/*.png)`, and a test resolves the hydrated manuscript and opens every embedded path, so the links are real and resolve from `output/manuscript/`. What could **not** be verified here is whether the bond suite's Pandoc/PDF step actually runs from that directory or supplies its own `--resource-path` — no PDF renderer exists in this tree. **Done** = the bond-root render pipeline is exercised once and the resulting PDF is confirmed to contain three raster images, or the manuscript switches to whatever path convention that pipeline requires. This is owned at the bond root, not here. **Command:** (at bond root) render the suite PDF, then `pdfimages -list <pdf> \| wc -l` → at least 3. |
 
 ## Known limitations (not bugs)
 
@@ -88,7 +88,7 @@ Deliberate and accepted. Recorded so nobody re-litigates them.
   `datetime.now()` into the abstract's front matter and into
   `manuscript_variables.json`, so every regeneration wrote different bytes while
   the docs claimed determinism. The token is now `{{LALD_MANUSCRIPT_DATE}}`,
-  read from the committed `paper.date` in `manuscript/config.yaml`, and three
+  read from the committed `paper.date` in `docs/manuscript/config.yaml`, and three
   gates bind it — `tests/test_scripts_smoke.py::test_regeneration_is_byte_identical`,
   `tests/test_manuscript_variables.py::test_regenerating_variables_across_a_wall_clock_second_is_identical`,
   and a source scan for clock calls under `src/`. The lesson is recorded because
@@ -97,7 +97,7 @@ Deliberate and accepted. Recorded so nobody re-litigates them.
   draws anywhere; the seed exists for suite parity, and every result is
   deterministic without it.
 - **The economic parameters are invented, and the docs say so.** The audit
-  forced this claim to be softened: `manuscript/07_scope_and_related_work.md`
+  forced this claim to be softened: `docs/manuscript/07_scope_and_related_work.md`
   previously said the price/purity model "follows the economic analysis of
   Reuter & Kleiman and Caulkins & Reuter." Nothing in `EDGE_ECONOMICS` (ten
   hand-chosen pairs), `FARM_GATE_PRICE = 300.0`, `RETAIL_MARKUP = 3.0` or
@@ -190,13 +190,13 @@ coverage; all gates green** (ruff, format, mypy, preflight, zero
 
 ### Manuscript improvements
 
-- **`manuscript/03_results.md`** — added a per-market street-price economics table
+- **`docs/manuscript/03_results.md`** — added a per-market street-price economics table
   (street price, street purity, demand, revenue per market) fully bound to
   `{{TOKEN}}`s. New tokens `LALD_MIAMI_REVENUE`, `LALD_NYC_REVENUE`,
   `LALD_MIAMI_DEMAND`, `LALD_NYC_DEMAND`, `LALD_TOTAL_DEMAND` are computed from
   `market_flow_report()` and the committed `SAN_MONIQUE_DEMAND`, so no value is
   hand-authored. Every table cell resolves through `generate_variables()`.
-- **`manuscript/07_scope_and_related_work.md`** — added a "Limitations and
+- **`docs/manuscript/07_scope_and_related_work.md`** — added a "Limitations and
   uncertainty" section: exact-but-not-accurate framing for the supply capacities,
   economic parameters (sensitivity, not a confidence interval), greedy-vs-optimal
   optimality as instance evidence not a general bound, and the structural

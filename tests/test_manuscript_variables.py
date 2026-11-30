@@ -236,7 +236,7 @@ def test_no_module_under_src_reads_the_wall_clock() -> None:
 def test_all_prose_tokens_resolve() -> None:
     """Live cross-reference gate: every {{TOKEN}} in a numbered section resolves."""
     variables = generate_variables()
-    for section in sorted(PACKAGE_ROOT.glob("manuscript/[0-9]*.md")):
+    for section in sorted(PACKAGE_ROOT.glob("docs/manuscript/[0-9]*.md")):
         text = section.read_text(encoding="utf-8")
         tokens = set(_TOKEN_RE.findall(text))
         for token in tokens:
@@ -246,7 +246,7 @@ def test_all_prose_tokens_resolve() -> None:
 
 def test_resolve_manuscript_tree_writes_sections(tmp_path: Path) -> None:
     variables = generate_variables()
-    out_dir, files = resolve_manuscript_tree(variables, manuscript_dir=PACKAGE_ROOT / "manuscript", output_dir=tmp_path)
+    out_dir, files = resolve_manuscript_tree(variables, manuscript_dir=PACKAGE_ROOT / "docs/manuscript", output_dir=tmp_path)
     assert files
     for name in files:
         rendered = (out_dir / name).read_text(encoding="utf-8")
@@ -290,7 +290,7 @@ def test_every_rendered_figure_embed_resolves_to_a_real_file(tmp_path: Path) -> 
 
     variables = generate_variables()
     out_dir, files = resolve_manuscript_tree(
-        variables, manuscript_dir=PACKAGE_ROOT / "manuscript", output_dir=manuscript_out
+        variables, manuscript_dir=PACKAGE_ROOT / "docs/manuscript", output_dir=manuscript_out
     )
 
     embedded: list[str] = []

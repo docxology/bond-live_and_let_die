@@ -23,7 +23,7 @@ Dependency direction is strictly downward. Nothing in the pure core knows that
        │                                       │
 ┌──────▼──────────────────┐   ┌────────────────▼────────────────┐
 │ manuscript_variables.py │   │ figures/plots.py                │
-│  reads manuscript/      │   │  supply graph · interdiction    │
+│  reads docs/manuscript/      │   │  supply graph · interdiction    │
 │  config.yaml, computes  │   │  curve · island route           │
 │  every {{TOKEN}}        │   │  (matplotlib, Agg, deterministic)│
 └──────┬──────────────────┘   └────────────────┬────────────────┘
@@ -171,7 +171,7 @@ registry, which is how a coordinator merges the whole fleet into one namespace.
 
 ## Supporting modules
 
-- `manuscript_variables.py` — reads `manuscript/config.yaml`, runs the domain
+- `manuscript_variables.py` — reads `docs/manuscript/config.yaml`, runs the domain
   core, and returns the `{{TOKEN}}` map; `resolve_manuscript_tree` copies the
   numbered sections to `output/manuscript/` with tokens substituted, failing in
   strict mode on any unresolved token. `domain_modules()` discovers the pure-core
