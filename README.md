@@ -188,6 +188,7 @@ never hand-written — are in [`docs/_generated/COUNTS.md`](docs/_generated/COUN
 
 | Read | For |
 | --- | --- |
+| [`docs/README.md`](docs/README.md) | Documentation index for the package |
 | [`docs/architecture.md`](docs/architecture.md) | Module-by-module design and how `mission.py` implements the frozen protocol |
 | [`docs/agent_instructions.md`](docs/agent_instructions.md) | Hard constraints and the verification checklist |
 | [`docs/testing_philosophy.md`](docs/testing_philosophy.md) | No-mocks / real-data / determinism doctrine |
