@@ -1,0 +1,38 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install dependencies (committed uv.lock)
+        run: uv sync --frozen --extra dev
+
+      - name: Tests and coverage (90% floor)
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Lint
+        run: uv run ruff check src/ scripts/ tests/
+
+      - name: Format check
+        run: uv run ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run mypy src/ scripts/
+
+      - name: Preflight
+        run: uv run python scripts/00_preflight.py

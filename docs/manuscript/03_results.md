@@ -80,7 +80,7 @@ computed by `market_flow_report()` — no value is hand-authored.
 
 These are outputs of invented parameters, not measurements: they establish that
 multiplicative per-leg markups compress the producer's share, and nothing about
-the size of that share in any real market (see §Scope). The 1.7% producer share
+the size of that share in any real market (see §Scope). The {{LALD_PRODUCER_SHARE}} producer share
 is the reciprocal of the product of chosen markups, so it tracks any change in
 those assumptions exactly — a sensitivity the test suite re-runs rather than
 reports as a fixed interval.

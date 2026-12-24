@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from live_and_let_die import market_flow
 from live_and_let_die.market_flow import (
     EDGE_ECONOMICS,
     FARM_GATE_PRICE,
@@ -11,7 +12,13 @@ from live_and_let_die.market_flow import (
     market_flow_report,
     node_prices,
 )
-from live_and_let_die.supply_graph import SAN_MONIQUE_GRAPH
+from live_and_let_die.supply_graph import (
+    SAN_MONIQUE_DEMAND,
+    SAN_MONIQUE_GRAPH,
+    Edge,
+    Node,
+    SupplyGraph,
+)
 
 
 def test_all_canonical_edges_have_economics() -> None:
@@ -45,6 +52,25 @@ def test_market_flow_report_values() -> None:
     assert nyc["street_price"] == pytest.approx(21600.0)
     assert nyc["street_purity"] == pytest.approx(0.486864)
     assert nyc["revenue"] == pytest.approx(2_160_000.0)
+
+
+def test_total_demand_sums_every_market(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Total demand is a sum over the live market table, not two named keys."""
+    assert market_flow_report()["total_demand"] == pytest.approx(220.0)
+
+    nodes = [SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids()]
+    nodes.append(Node("kingston", "market", "Kingston distribution hub"))
+    edges = [*SAN_MONIQUE_GRAPH.edges(), Edge("cove", "kingston", 6.0, 30.0)]
+    extended = SupplyGraph(nodes, edges)
+    with monkeypatch.context() as patch:
+        patch.setattr(market_flow, "SAN_MONIQUE_GRAPH", extended)
+        patch.setitem(SAN_MONIQUE_DEMAND, "kingston", 30.0)
+        patch.setitem(EDGE_ECONOMICS, ("cove", "kingston"), (8.0, 0.8))
+        report = market_flow_report()
+
+    assert set(report["markets"]) == {"miami", "new_york", "kingston"}
+    assert report["total_demand"] == pytest.approx(sum(m["demand"] for m in report["markets"].values()))
+    assert report["total_demand"] == pytest.approx(250.0)
 
 
 def test_producer_share_and_spread_are_exact_reciprocals() -> None:

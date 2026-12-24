@@ -15,6 +15,7 @@ from live_and_let_die.figures import (
     render_supply_graph,
 )
 from live_and_let_die.island_ops import SAN_MONIQUE_TERRAIN
+from live_and_let_die.market_flow import market_flow_report
 from live_and_let_die.mission import FILM, GADGET_REGISTRY, MISSION_SEED
 from live_and_let_die.manuscript_variables import (
     DEFAULT_CONFIG_PATH,
@@ -244,9 +245,19 @@ def test_all_prose_tokens_resolve() -> None:
             assert name in variables, f"unresolved token {token} in {section.name}: add it to generate_variables()"
 
 
+def test_total_demand_token_sums_all_markets() -> None:
+    """The total-demand cell is derived from the same summed report as the rows."""
+    variables = generate_variables()
+    report = market_flow_report()
+    expected = f"{sum(m['demand'] for m in report['markets'].values()):.0f}"
+    assert variables["LALD_TOTAL_DEMAND"] == expected == "220"
+
+
 def test_resolve_manuscript_tree_writes_sections(tmp_path: Path) -> None:
     variables = generate_variables()
-    out_dir, files = resolve_manuscript_tree(variables, manuscript_dir=PACKAGE_ROOT / "docs/manuscript", output_dir=tmp_path)
+    out_dir, files = resolve_manuscript_tree(
+        variables, manuscript_dir=PACKAGE_ROOT / "docs/manuscript", output_dir=tmp_path
+    )
     assert files
     for name in files:
         rendered = (out_dir / name).read_text(encoding="utf-8")
