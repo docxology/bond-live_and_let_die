@@ -160,5 +160,6 @@ def market_flow_report(
         "avg_street_price": avg_street_price,
         "producer_share": producer_share,
         "spread_ratio": spread_ratio,
+        "total_demand": total_demand,
         "total_revenue": sum(m["revenue"] for m in markets.values()),
     }

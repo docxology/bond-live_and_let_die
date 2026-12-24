@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from bond_api.protocol import (
     MissionBrief,
     MissionOutcome,
@@ -14,6 +15,7 @@ from bond_api.protocol import (
 from bond_api.registry import GadgetRegistry
 from bond_api.serialization import from_json, to_json
 
+from live_and_let_die import mission
 from live_and_let_die.island_ops import min_san_monique_crocodile_exposure
 from live_and_let_die.supply_graph import SAN_MONIQUE_GRAPH, Edge, Node, SupplyGraph
 from live_and_let_die.mission import (
@@ -166,6 +168,58 @@ def test_decipher_field_communique() -> None:
 def test_input_digest_stable() -> None:
     assert input_digest() == input_digest()
     assert len(input_digest()) == 64
+
+
+def _rebuild_graph(
+    *,
+    capacity_for: str | None = None,
+    capacity: float | None = None,
+    rename: bool = False,
+) -> SupplyGraph:
+    nodes = []
+    for node_id in SAN_MONIQUE_GRAPH.node_ids():
+        node = SAN_MONIQUE_GRAPH.node(node_id)
+        new_capacity = capacity if node.id == capacity_for else node.capacity
+        new_name = f"{node.name} (renamed)" if rename else node.name
+        nodes.append(Node(node.id, node.kind, new_name, capacity=new_capacity))
+    return SupplyGraph(nodes, SAN_MONIQUE_GRAPH.edges())
+
+
+def test_input_digest_changes_with_demand_ceiling(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setitem(mission.SAN_MONIQUE_DEMAND, "miami", 60.0)
+        assert input_digest() != baseline
+
+
+def test_input_digest_changes_with_node_capacity(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    changed = _rebuild_graph(capacity_for="poppy_fields", capacity=10.0)
+    with monkeypatch.context() as patch:
+        patch.setattr(mission, "SAN_MONIQUE_GRAPH", changed)
+        assert input_digest() != baseline
+
+
+def test_input_digest_changes_with_terrain_cost(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setitem(mission.TERRAIN_COSTS, "C", 8.0)
+        assert input_digest() != baseline
+
+
+def test_input_digest_changes_with_drum_timing(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setattr(mission, "DOT", 2)
+        assert input_digest() != baseline
+
+
+def test_input_digest_ignores_node_display_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    renamed = _rebuild_graph(rename=True)
+    with monkeypatch.context() as patch:
+        patch.setattr(mission, "SAN_MONIQUE_GRAPH", renamed)
+        assert input_digest() == baseline
 
 
 def test_gadget_registry_default() -> None:

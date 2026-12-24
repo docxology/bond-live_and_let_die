@@ -49,15 +49,25 @@ from live_and_let_die.island_ops import (
     ROUTE_GOAL,
     ROUTE_START,
     SAN_MONIQUE_TERRAIN,
+    TERRAIN_COSTS,
     min_san_monique_crocodile_exposure,
     plan_san_monique_route,
 )
 from live_and_let_die.market_flow import EDGE_ECONOMICS, market_flow_report
 from live_and_let_die.supply_graph import (
+    SAN_MONIQUE_DEMAND,
     SAN_MONIQUE_GRAPH,
     analyze_san_monique,
 )
-from live_and_let_die.voodoo_drums import DRUM_MESSAGE, drum_report
+from live_and_let_die.voodoo_drums import (
+    DASH,
+    DOT,
+    GAP_INTRA,
+    GAP_LETTER,
+    GAP_WORD,
+    DRUM_MESSAGE,
+    drum_report,
+)
 
 __all__ = [
     "CODENAME",
@@ -87,14 +97,40 @@ PACKAGE_VERSION = "0.1.0"
 # Provenance fingerprint.
 # ---------------------------------------------------------------------------
 def _canonical_inputs() -> str:
-    """A canonical, order-stable serialization of every analysis input."""
+    """A canonical, order-stable serialization of every analysis input.
+
+    Every value that can change an analysis result is included — graph nodes
+    (kind and capacity, but not the display ``name``) and edges, the market
+    demand ceilings, the cipher inputs, the terrain grid and its movement-cost
+    table, the route endpoints, the per-leg economics, the drum message, and
+    the drum timing constants. Two runs whose results differ therefore cannot
+    share an :func:`input_digest`.
+    """
+    nodes = sorted(
+        f"{node.id}:{node.kind}:{node.capacity!r}"
+        for node in (SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids())
+    )
     supply = sorted(f"{e.source}->{e.target}:{e.weight}:{e.capacity}" for e in SAN_MONIQUE_GRAPH.edges())
+    demand = sorted(f"{market}:{ceiling!r}" for market, ceiling in SAN_MONIQUE_DEMAND.items())
     comms = f"{KEYWORD}|{SAN_MONIQUE_PLAINTEXT}"
     terrain = "|".join(SAN_MONIQUE_TERRAIN)
+    terrain_costs = sorted(f"{glyph}:{cost!r}" for glyph, cost in TERRAIN_COSTS.items())
     ops = f"{ROUTE_START[0]},{ROUTE_START[1]}:{ROUTE_GOAL[0]},{ROUTE_GOAL[1]}"
     economics = sorted(f"{src}->{dst}:{m}:{d}" for (src, dst), (m, d) in EDGE_ECONOMICS.items())
-    drums = DRUM_MESSAGE
-    return "||".join([";".join(supply), comms, terrain, ops, ";".join(economics), drums])
+    drums = f"{DRUM_MESSAGE}|{DOT}:{DASH}:{GAP_INTRA}:{GAP_LETTER}:{GAP_WORD}"
+    return "||".join(
+        [
+            ";".join(nodes),
+            ";".join(supply),
+            ";".join(demand),
+            comms,
+            terrain,
+            ";".join(terrain_costs),
+            ops,
+            ";".join(economics),
+            drums,
+        ]
+    )
 
 
 def input_digest() -> str:
