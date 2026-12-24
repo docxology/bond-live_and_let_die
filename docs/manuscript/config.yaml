@@ -1,7 +1,7 @@
 # LIVE AND LET DIE (1973) — SAN MONIQUE · PROJECT BOND film package
 # Manuscript identity and publication metadata. Result metrics are NOT authored
 # here — they flow from the code via src/live_and_let_die/manuscript_variables.py
-# and are injected as {{TOKEN}} placeholders in manuscript/[0-9]*.md.
+# and are injected as {{TOKEN}} placeholders in docs/manuscript/[0-9]*.md.
 
 paper:
   identity: "LIVE AND LET DIE"

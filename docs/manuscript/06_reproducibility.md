@@ -4,7 +4,7 @@ Every number in this manuscript is computed, never typed: the thin orchestrator
 `scripts/z_generate_manuscript_variables.py` calls `generate_variables` in
 `src/live_and_let_die/manuscript_variables.py`, which computes each placeholder
 from the pure domain core. The manuscript cross-reference test scans every
-numbered section (`manuscript/[0-9]*.md`) and fails if any placeholder used in
+numbered section (`docs/manuscript/[0-9]*.md`) and fails if any placeholder used in
 prose is not produced by `generate_variables()`, so the prose cannot cite a
 number the code does not compute. (The converse is not gated: a produced token
 that no section uses is permitted and is not a test failure.)
@@ -21,9 +21,9 @@ Running `scripts/z_generate_manuscript_variables.py` twice on an unchanged tree
 produces byte-identical artifacts. **Scope of that claim:** the hydrated table
 `output/data/manuscript_variables.json` and every resolved section under
 `output/manuscript/`. Every value in those files comes from a committed source —
-the pure domain core, or `manuscript/config.yaml` — and nothing under `src/`
+the pure domain core, or `docs/manuscript/config.yaml` — and nothing under `src/`
 reads the system clock, so there is no run-varying byte to differ. The
-publication date above is `paper.date` in `manuscript/config.yaml`, bumped by
+publication date above is `paper.date` in `docs/manuscript/config.yaml`, bumped by
 hand when the manuscript is republished; it is deliberately not a generation
 timestamp, because a generation timestamp would make every regeneration differ.
 

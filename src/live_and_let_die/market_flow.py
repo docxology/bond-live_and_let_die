@@ -32,7 +32,12 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from live_and_let_die.supply_graph import SAN_MONIQUE_DEMAND, SAN_MONIQUE_GRAPH
+from live_and_let_die.supply_graph import (
+    SAN_MONIQUE_DEMAND,
+    SAN_MONIQUE_GRAPH,
+    market_demand,
+    validate_market_demand,
+)
 
 __all__ = [
     "EDGE_ECONOMICS",
@@ -130,6 +135,7 @@ def market_flow_report(
     All four parameters default to the canonical invented scenario values; pass
     substitutes to re-run the same model under different assumptions.
     """
+    validate_market_demand(SAN_MONIQUE_GRAPH, SAN_MONIQUE_DEMAND)
     table: Economics = EDGE_ECONOMICS if economics is None else economics
     gate = FARM_GATE_PRICE if farm_gate_price is None else farm_gate_price
     markup = RETAIL_MARKUP if retail_markup is None else retail_markup
@@ -137,11 +143,11 @@ def market_flow_report(
     markets: dict[str, Any] = {}
     avg_street_numerator = 0.0
     total_demand = 0.0
-    for market_id in sorted(SAN_MONIQUE_DEMAND):
+    for market_id in sorted(node.id for node in SAN_MONIQUE_GRAPH.nodes_of_kind("market")):
         transit_price, transit_purity = _path_price(market_id, table, gate)
         street_price = transit_price * markup
         street_purity = transit_purity * dilution
-        demand = SAN_MONIQUE_DEMAND[market_id]
+        demand = market_demand(market_id)
         revenue = demand * street_price
         markets[market_id] = {
             "street_price": street_price,

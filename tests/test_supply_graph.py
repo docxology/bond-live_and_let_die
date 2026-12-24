@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import pytest
 
+from live_and_let_die import supply_graph
 from live_and_let_die.supply_graph import (
+    SAN_MONIQUE_DEMAND,
     SAN_MONIQUE_GRAPH,
     SUPER_SINK,
     SUPER_SOURCE,
@@ -19,6 +21,9 @@ from live_and_let_die.supply_graph import (
     analyze_san_monique,
     build_supply_graph,
     classify_cut_edges,
+    market_demand,
+    validate_canonical_dataset,
+    validate_market_demand,
 )
 
 
@@ -253,3 +258,67 @@ def test_physical_min_cut_reports_transit_limited() -> None:
     # The reporting invariant: a physical leg ensures the cut is not reported
     # as demand-limited (i.e. it names a severable asset -> "transit-limited").
     assert classes["physical"]
+
+
+def _rebuilt_graph(*, capacity_for: str, capacity: float) -> SupplyGraph:
+    nodes = [
+        Node(
+            node.id,
+            node.kind,
+            node.name,
+            capacity=capacity if node.id == capacity_for else node.capacity,
+        )
+        for node in (SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids())
+    ]
+    return SupplyGraph(nodes, SAN_MONIQUE_GRAPH.edges())
+
+
+def _extended_graph_with_market(market_id: str) -> SupplyGraph:
+    nodes = [SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids()]
+    nodes.append(Node(market_id, "market", f"{market_id} distribution hub"))
+    edges = [*SAN_MONIQUE_GRAPH.edges(), Edge("cove", market_id, 6.0, 30.0)]
+    return SupplyGraph(nodes, edges)
+
+
+def test_analyze_uses_exported_graph_for_flow_cut_and_disruption(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The flow model must derive from the same graph as paths and markets."""
+    replacement = _rebuilt_graph(capacity_for="poppy_fields", capacity=10.0)
+    expected = _flow_graph(replacement)
+    critical = expected.critical_node(SUPER_SOURCE, SUPER_SINK)
+    with monkeypatch.context() as patch:
+        patch.setattr(supply_graph, "SAN_MONIQUE_GRAPH", replacement)
+        report = analyze_san_monique()
+
+    assert report["max_flow_total"] == pytest.approx(130.0)
+    assert report["min_cut_value"] == pytest.approx(130.0)
+    assert report["max_flow_total"] == pytest.approx(expected.max_flow(SUPER_SOURCE, SUPER_SINK))
+    assert report["disruption_units"] == pytest.approx(expected.node_disruption(SUPER_SOURCE, SUPER_SINK, critical))
+    assert report["disruption_units"] != pytest.approx(110.0)
+
+
+def test_analyze_rejects_market_without_demand_entry(monkeypatch: pytest.MonkeyPatch) -> None:
+    extended = _extended_graph_with_market("kingston")
+    with monkeypatch.context() as patch:
+        patch.setattr(supply_graph, "SAN_MONIQUE_GRAPH", extended)
+        with pytest.raises(ValueError, match="missing demand for market"):
+            analyze_san_monique()
+
+
+def test_validate_market_demand_rejects_mismatched_sets() -> None:
+    validate_canonical_dataset()
+    with pytest.raises(ValueError, match="missing demand for market"):
+        validate_market_demand(SAN_MONIQUE_GRAPH, {"miami": 120.0})
+    with pytest.raises(ValueError, match="demand for non-market node"):
+        validate_market_demand(SAN_MONIQUE_GRAPH, {**SAN_MONIQUE_DEMAND, "airfield": 5.0})
+    with pytest.raises(ValueError, match="non-negative"):
+        validate_market_demand(SAN_MONIQUE_GRAPH, {"miami": 120.0, "new_york": -1.0})
+
+
+def test_market_demand_helper_reports_dataset_mismatch() -> None:
+    assert market_demand("miami") == 120.0
+    with pytest.raises(ValueError, match="no entry for market 'kingston'"):
+        market_demand("kingston")
+    with pytest.raises(ValueError, match="non-negative"):
+        market_demand("miami", {"miami": -1.0})

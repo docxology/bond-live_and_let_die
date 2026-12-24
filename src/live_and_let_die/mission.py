@@ -53,6 +53,7 @@ from live_and_let_die.island_ops import (
     min_san_monique_crocodile_exposure,
     plan_san_monique_route,
 )
+from live_and_let_die import market_flow
 from live_and_let_die.market_flow import EDGE_ECONOMICS, market_flow_report
 from live_and_let_die.supply_graph import (
     SAN_MONIQUE_DEMAND,
@@ -102,9 +103,10 @@ def _canonical_inputs() -> str:
     Every value that can change an analysis result is included — graph nodes
     (kind and capacity, but not the display ``name``) and edges, the market
     demand ceilings, the cipher inputs, the terrain grid and its movement-cost
-    table, the route endpoints, the per-leg economics, the drum message, and
-    the drum timing constants. Two runs whose results differ therefore cannot
-    share an :func:`input_digest`.
+    table, the route endpoints, the per-leg economics, the market-scenario
+    parameters (farm-gate price, retail markup, retail dilution), the drum
+    message, and the drum timing constants. Two runs whose results differ
+    therefore cannot share an :func:`input_digest`.
     """
     nodes = sorted(
         f"{node.id}:{node.kind}:{node.capacity!r}"
@@ -117,6 +119,7 @@ def _canonical_inputs() -> str:
     terrain_costs = sorted(f"{glyph}:{cost!r}" for glyph, cost in TERRAIN_COSTS.items())
     ops = f"{ROUTE_START[0]},{ROUTE_START[1]}:{ROUTE_GOAL[0]},{ROUTE_GOAL[1]}"
     economics = sorted(f"{src}->{dst}:{m}:{d}" for (src, dst), (m, d) in EDGE_ECONOMICS.items())
+    market_params = f"{market_flow.FARM_GATE_PRICE!r}:{market_flow.RETAIL_MARKUP!r}:{market_flow.RETAIL_DILUTION!r}"
     drums = f"{DRUM_MESSAGE}|{DOT}:{DASH}:{GAP_INTRA}:{GAP_LETTER}:{GAP_WORD}"
     return "||".join(
         [
@@ -128,6 +131,7 @@ def _canonical_inputs() -> str:
             ";".join(terrain_costs),
             ops,
             ";".join(economics),
+            market_params,
             drums,
         ]
     )

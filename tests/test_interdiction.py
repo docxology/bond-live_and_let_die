@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from live_and_let_die import interdiction
 from live_and_let_die.interdiction import (
     InterdictionPlan,
     canonical_flow_graph,
@@ -176,3 +177,16 @@ def test_severable_dedupes_duplicate_legs() -> None:
         [Edge("s", "a", 1.0, 10.0), Edge("a", "m", 1.0, 10.0)],
     )
     assert _sorted_severable(graph, [("s", "a"), ("s", "a"), ("a", "m")]) == (("a", "m"), ("s", "a"))
+
+
+def test_canonical_flow_graph_rejects_market_without_demand(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    nodes = [SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids()]
+    nodes.append(Node("kingston", "market", "Kingston distribution hub"))
+    edges = [*SAN_MONIQUE_GRAPH.edges(), Edge("cove", "kingston", 6.0, 30.0)]
+    extended = SupplyGraph(nodes, edges)
+    with monkeypatch.context() as patch:
+        patch.setattr(interdiction, "SAN_MONIQUE_GRAPH", extended)
+        with pytest.raises(ValueError, match="missing demand for market"):
+            canonical_flow_graph()
