@@ -38,16 +38,20 @@ from __future__ import annotations
 import heapq
 from collections import deque
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 __all__ = [
     "Edge",
     "Node",
+    "SAN_MONIQUE_DEMAND",
     "SAN_MONIQUE_GRAPH",
     "SupplyGraph",
     "analyze_san_monique",
     "build_supply_graph",
     "classify_cut_edges",
+    "market_demand",
+    "validate_canonical_dataset",
+    "validate_market_demand",
 ]
 
 PRODUCTION = "production"
@@ -405,6 +409,54 @@ SUPER_SINK = "DEMAND"
 #: of each market -> DEMAND edge in flow analysis.
 SAN_MONIQUE_DEMAND: dict[str, float] = {"miami": 120.0, "new_york": 100.0}
 
+
+def validate_market_demand(graph: SupplyGraph, demand: Mapping[str, float]) -> None:
+    """Require the demand table to match the graph's market nodes exactly.
+
+    Every market node needs a demand ceiling and every demand entry must name a
+    market node; otherwise supply, interdiction, and market-flow analyses would
+    disagree about the market set.
+    """
+    markets = {node.id for node in graph.nodes_of_kind(MARKET)}
+    entries = set(demand)
+    missing = sorted(markets - entries)
+    unknown = sorted(entries - markets)
+    if missing or unknown:
+        details: list[str] = []
+        if missing:
+            details.append(f"missing demand for market(s) {missing}")
+        if unknown:
+            details.append(f"demand for non-market node(s) {unknown}")
+        raise ValueError("SAN_MONIQUE_DEMAND does not match SAN_MONIQUE_GRAPH markets: " + "; ".join(details))
+    negative = sorted(market for market, ceiling in demand.items() if ceiling < 0)
+    if negative:
+        raise ValueError(f"SAN_MONIQUE_DEMAND must be non-negative; got negative demand for {negative}")
+
+
+def market_demand(market_id: str, demand: Mapping[str, float] | None = None) -> float:
+    """Look up one market's demand ceiling, raising a clear dataset mismatch.
+
+    Shared by every consumer so a missing entry fails with the same
+    :class:`ValueError` instead of a raw ``KeyError`` or an unbounded ceiling.
+    """
+    table = SAN_MONIQUE_DEMAND if demand is None else demand
+    try:
+        ceiling = table[market_id]
+    except KeyError:
+        raise ValueError(
+            f"SAN_MONIQUE_DEMAND has no entry for market {market_id!r}; "
+            "the demand table must match the graph's market nodes"
+        ) from None
+    if ceiling < 0:
+        raise ValueError(f"SAN_MONIQUE_DEMAND[{market_id!r}] must be non-negative, got {ceiling!r}")
+    return ceiling
+
+
+def validate_canonical_dataset() -> None:
+    """Validate the canonical San Monique graph and its demand table."""
+    validate_market_demand(SAN_MONIQUE_GRAPH, SAN_MONIQUE_DEMAND)
+
+
 #: The two synthetic nodes a flow formulation adds. Edges touching them model
 #: crop ceilings and market demand, not physical assets — nothing can be struck
 #: there, so any cut lying on them is a bound, not a target.
@@ -434,21 +486,28 @@ def build_supply_graph(nodes: Iterable[Node], edges: Iterable[Edge]) -> SupplyGr
     return SupplyGraph(nodes, edges)
 
 
-def _flow_graph() -> SupplyGraph:
-    """The San Monique graph with a super-source/super-sink for total throughput."""
-    nodes = list(node for node in _SAN_MONIQUE_NODES if node.kind != MARKET)
-    market_nodes = [node for node in _SAN_MONIQUE_NODES if node.kind == MARKET]
+def _flow_graph(graph: SupplyGraph | None = None) -> SupplyGraph:
+    """The supplied graph with a super-source/super-sink for total throughput.
+
+    Defaults to the exported :data:`SAN_MONIQUE_GRAPH` and preserves its node
+    order, so the flow model is derived from the same dataset as paths and the
+    market list.
+    """
+    source = SAN_MONIQUE_GRAPH if graph is None else graph
+    ordered_nodes = [source.node(node_id) for node_id in source.node_ids()]
+    nodes = [node for node in ordered_nodes if node.kind != MARKET]
+    market_nodes = [node for node in ordered_nodes if node.kind == MARKET]
     super_nodes = [
         Node(SUPER_SOURCE, PRODUCTION, "Total supply"),
         Node(SUPER_SINK, MARKET, "Total demand"),
     ]
     all_nodes = super_nodes + nodes + market_nodes
-    edges = list(_SAN_MONIQUE_EDGES)
-    for node in _SAN_MONIQUE_NODES:
+    edges = list(source.edges())
+    for node in nodes:
         if node.kind == PRODUCTION:
             edges.append(Edge(SUPER_SOURCE, node.id, 0.0, node.capacity))
     for node in market_nodes:
-        edges.append(Edge(node.id, SUPER_SINK, 0.0, SAN_MONIQUE_DEMAND.get(node.id, INF)))
+        edges.append(Edge(node.id, SUPER_SINK, 0.0, market_demand(node.id)))
     return SupplyGraph(all_nodes, edges)
 
 
@@ -467,7 +526,8 @@ def analyze_san_monique() -> dict[str, Any]:
     throughput without naming any severable asset.
     """
     graph = SAN_MONIQUE_GRAPH
-    flow_graph = _flow_graph()
+    validate_market_demand(graph, SAN_MONIQUE_DEMAND)
+    flow_graph = _flow_graph(graph)
     production = "poppy_fields"
     shortest_miami = graph.shortest_path(production, "miami")
     shortest_new_york = graph.shortest_path(production, "new_york")
@@ -492,3 +552,6 @@ def analyze_san_monique() -> dict[str, Any]:
         "critical_transit_node": critical,
         "disruption_units": disruption,
     }
+
+
+validate_canonical_dataset()

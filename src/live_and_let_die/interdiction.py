@@ -36,6 +36,8 @@ from live_and_let_die.supply_graph import (
     SUPER_SINK,
     SUPER_SOURCE,
     SupplyGraph,
+    market_demand,
+    validate_market_demand,
 )
 
 __all__ = [
@@ -86,6 +88,7 @@ def canonical_flow_graph() -> SupplyGraph:
     Production nodes are bounded by their crop capacity and markets by their
     demand ceilings; the real transit legs stay severable.
     """
+    validate_market_demand(SAN_MONIQUE_GRAPH, SAN_MONIQUE_DEMAND)
     production = list(SAN_MONIQUE_GRAPH.nodes_of_kind("production"))
     transit = list(SAN_MONIQUE_GRAPH.nodes_of_kind("transit"))
     markets = list(SAN_MONIQUE_GRAPH.nodes_of_kind("market"))
@@ -100,7 +103,7 @@ def canonical_flow_graph() -> SupplyGraph:
     for prod in production:
         edges.append(Edge(SUPER_SOURCE, prod.id, 0.0, prod.capacity))
     for market in markets:
-        edges.append(Edge(market.id, SUPER_SINK, 0.0, SAN_MONIQUE_DEMAND[market.id]))
+        edges.append(Edge(market.id, SUPER_SINK, 0.0, market_demand(market.id)))
     return SupplyGraph(nodes, edges)
 
 

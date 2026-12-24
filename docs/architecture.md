@@ -155,11 +155,13 @@ what catches an accidental signature change.
 | `debrief(outcome)` | Distils the outcome into actionable lessons, each interpolated from computed values (bottleneck, strike reduction, producer share, crocodile exposure). | `Debrief` |
 
 **Provenance.** `_canonical_inputs()` serialises every analysis input in a
-canonical, order-stable form — sorted graph legs with weights and capacities, the
-cipher keyword and plaintext, the terrain rows, the route endpoints, the sorted
-per-leg economics, and the drum message — and `input_digest()` is its SHA-256.
-Any change to any input moves the hash, so an audited outcome can be tied back to
-exactly the data that produced it.
+canonical, order-stable form — graph node kinds and capacities, sorted graph legs
+with weights and capacities, market demand ceilings, the cipher keyword and
+plaintext, the terrain rows and movement-cost table, the route endpoints, the
+sorted per-leg economics, the market-scenario parameters (farm-gate price, retail
+markup, retail dilution), and the drum message and timing constants — and
+`input_digest()` is its SHA-256. Any change to any input moves the hash, so an
+audited outcome can be tied back to exactly the data that produced it.
 
 **Gadgets.** `GADGET_REGISTRY` is a module-level `bond_api.registry.GadgetRegistry`,
 populated at import time by `register_gadgets()`. It maps six names —

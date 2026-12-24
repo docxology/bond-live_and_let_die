@@ -214,6 +214,27 @@ def test_input_digest_changes_with_drum_timing(monkeypatch: pytest.MonkeyPatch) 
         assert input_digest() != baseline
 
 
+def test_input_digest_changes_with_farm_gate_price(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setattr(mission.market_flow, "FARM_GATE_PRICE", 600.0)
+        assert input_digest() != baseline
+
+
+def test_input_digest_changes_with_retail_markup(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setattr(mission.market_flow, "RETAIL_MARKUP", 6.0)
+        assert input_digest() != baseline
+
+
+def test_input_digest_changes_with_retail_dilution(monkeypatch: pytest.MonkeyPatch) -> None:
+    baseline = input_digest()
+    with monkeypatch.context() as patch:
+        patch.setattr(mission.market_flow, "RETAIL_DILUTION", 0.5)
+        assert input_digest() != baseline
+
+
 def test_input_digest_ignores_node_display_name(monkeypatch: pytest.MonkeyPatch) -> None:
     baseline = input_digest()
     renamed = _rebuild_graph(rename=True)

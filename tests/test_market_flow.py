@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from live_and_let_die import market_flow
+from live_and_let_die import interdiction, market_flow, supply_graph
+from live_and_let_die.interdiction import canonical_flow_graph
 from live_and_let_die.market_flow import (
     EDGE_ECONOMICS,
     FARM_GATE_PRICE,
@@ -18,6 +19,7 @@ from live_and_let_die.supply_graph import (
     Edge,
     Node,
     SupplyGraph,
+    analyze_san_monique,
 )
 
 
@@ -152,3 +154,33 @@ def test_avg_street_demand_weighted() -> None:
     # Demand (120, 100) weights the average street price.
     expected = (120 * 14400.0 + 100 * 21600.0) / 220.0
     assert report["avg_street_price"] == pytest.approx(expected)
+
+
+def _extended_graph() -> SupplyGraph:
+    nodes = [SAN_MONIQUE_GRAPH.node(node_id) for node_id in SAN_MONIQUE_GRAPH.node_ids()]
+    nodes.append(Node("kingston", "market", "Kingston distribution hub"))
+    edges = [*SAN_MONIQUE_GRAPH.edges(), Edge("cove", "kingston", 6.0, 30.0)]
+    return SupplyGraph(nodes, edges)
+
+
+def test_market_flow_rejects_market_without_demand(monkeypatch: pytest.MonkeyPatch) -> None:
+    with monkeypatch.context() as patch:
+        patch.setattr(market_flow, "SAN_MONIQUE_GRAPH", _extended_graph())
+        with pytest.raises(ValueError, match="missing demand for market"):
+            market_flow_report()
+
+
+def test_all_analyses_agree_on_extended_market_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A valid extended dataset yields the same market set in every analysis."""
+    extended = _extended_graph()
+    with monkeypatch.context() as patch:
+        patch.setattr(supply_graph, "SAN_MONIQUE_GRAPH", extended)
+        patch.setattr(interdiction, "SAN_MONIQUE_GRAPH", extended)
+        patch.setattr(market_flow, "SAN_MONIQUE_GRAPH", extended)
+        patch.setitem(SAN_MONIQUE_DEMAND, "kingston", 30.0)
+        patch.setitem(EDGE_ECONOMICS, ("cove", "kingston"), (8.0, 0.8))
+        supply_markets = set(analyze_san_monique()["markets"])
+        flow_markets = {node.id for node in canonical_flow_graph().nodes_of_kind("market") if node.id != "DEMAND"}
+        market_markets = set(market_flow_report()["markets"])
+
+    assert supply_markets == flow_markets == market_markets == {"kingston", "miami", "new_york"}

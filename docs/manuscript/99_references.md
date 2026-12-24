@@ -18,4 +18,4 @@
 - Caulkins, J. P. & Reuter, P. (2010). *How Drug Enforcement Affects Drug
   Prices*. Crime and Justice — producer share and price spread.
 
-Full bibliographic records are maintained in `manuscript/references.bib`.
+Full bibliographic records are maintained in `docs/manuscript/references.bib`.
