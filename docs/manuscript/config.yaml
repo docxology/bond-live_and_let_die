@@ -63,3 +63,15 @@ publication:
   release_status: "unreleased"
   repository_url: "https://github.com/docxology/bond-live_and_let_die"
   repository_label: "docxology/bond-live_and_let_die"
+
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: false
+    epub: false
+
+metadata:
+  license: MIT
+  language: en

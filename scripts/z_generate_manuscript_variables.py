@@ -3,7 +3,7 @@
 
 Strict by default: any unresolved {{TOKEN}} fails. Generates
 output/data/manuscript_variables.json and copies resolved sections to
-output/manuscript/. Pass --allow-draft to relax strictness.
+output/manuscript/. Pass --allow-draft to allow unresolved tokens in the resolved tree.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from live_and_let_die.manuscript_variables import (  # noqa: E402
 
 def main() -> int:
     allow_draft = "--allow-draft" in sys.argv[1:]
-    variables = generate_variables(require_outputs=not allow_draft)
+    variables = generate_variables()
 
     data_dir = ROOT / "output" / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
