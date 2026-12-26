@@ -1,4 +1,4 @@
-# Contributing to compliance-bond-live_and_let_die
+# Contributing to bond-live_and_let_die
 
 1. Read [AGENTS.md](AGENTS.md) and [docs/repository-standard.md](docs/repository-standard.md).
 2. Create a focused branch from `main`.

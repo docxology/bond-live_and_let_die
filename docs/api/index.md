@@ -1,4 +1,4 @@
-# API index — compliance-bond-live_and_let_die
+# API index — bond-live_and_let_die
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

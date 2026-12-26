@@ -1,4 +1,4 @@
-# Documentation index — compliance-bond-live_and_let_die
+# Documentation index — bond-live_and_let_die
 
 | Document | Purpose |
 | --- | --- |
