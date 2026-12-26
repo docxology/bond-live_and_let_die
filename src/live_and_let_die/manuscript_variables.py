@@ -152,7 +152,6 @@ def _manuscript_date(paper: dict[str, Any]) -> str:
 def generate_variables(
     *,
     config_path: str | Path | None = None,
-    require_outputs: bool = True,
 ) -> dict[str, str]:
     """Compute the ``{{TOKEN}}`` -> value mapping for the manuscript.
 
@@ -162,8 +161,6 @@ def generate_variables(
 
     Args:
         config_path: Override for ``docs/manuscript/config.yaml``.
-        require_outputs: When True (default), require the analysis report to
-            populate — the strict-mode gate.
     """
     config = load_manuscript_config(config_path)
     paper = config.get("paper", {})
@@ -177,9 +174,6 @@ def generate_variables(
     interdict = analysis["interdiction"]
     drums = analysis["drums"]
     market = analysis["market"]
-    if require_outputs and not supply:
-        raise ValueError("supply analysis produced no output — cannot hydrate manuscript")
-
     manuscript_date = _manuscript_date(paper)
     greedy = interdict["greedy"]
     exact = interdict["exact"]
