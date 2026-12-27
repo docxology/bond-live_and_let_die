@@ -21,6 +21,9 @@ dependencies = [
     "bond-api",
 ]
 
+[project.urls]
+Repository = "https://github.com/docxology/bond-live_and_let_die"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=7.4.0",
